@@ -12,6 +12,7 @@ Run:  python src/main.py -d data/hidden_test_transcripts.xlsx -o outputs/hidden_
 import argparse
 import os
 
+import pandas as pd
 import torch
 
 from load_dataset import prepare_dataset
@@ -34,14 +35,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def report_facts(rows: list[dict]) -> list[str]:
-    """The QA model's answers, one line per message, given to the summarizer as extra context."""
+def report_facts(messages: pd.DataFrame) -> list[str]:
+    """The message table's activity type and head count, one line per Event, given to the summarizer as extra
+    context, so the report states the same facts as messages.csv."""
     facts = []
-    for row in rows:
-        event = (row.get("event_type") or "").strip()
-        count = (row.get("participants") or "").strip()
-        if event or count:
-            facts.append(f"- Event: {event or 'Field activity'}" + (f" | Attendees/Participants: {count}" if count else ""))
+    for _, row in messages[messages["relevance"] == "Event"].iterrows():
+        count = str(row["participants"]).strip()
+        fact = f"- Event: {row['activity_type']}" + (f" | Attendees/Participants: {count}" if count else "")
+        if row["duplicate_of"] != "none":
+            fact += " | possibly the same activity as an earlier report"
+        facts.append(fact)
     return facts
 
 
@@ -64,7 +67,7 @@ def main():
         texts = messages["report_text"]
         if args.filter_relevant:  # only the report is filtered; the tables keep every message
             texts = texts[[not is_chitchat(label) for label in messages["relevance"]]]
-        facts = report_facts(rows) if args.extract_info else []
+        facts = report_facts(messages)
         summary = summarize_text("\n".join(t for t in texts if t and t.strip()), args.summarizer, args.length,
                                  max_new_tokens=args.max_new_tokens, extracted_info=facts or None)
         path = os.path.join(args.out, "report.md")
