@@ -132,6 +132,7 @@ _PLACE_RE = re.compile(
     r"(?<![A-Za-z])(?:" + "|".join(re.escape(p) for p in sorted(set(_PLACE_NAMES), key=len, reverse=True))
     + r")(?![A-Za-z])") if _PLACE_NAMES else None
 _LISTED_PLACES = {_norm(p): p for p in _PLACE_NAMES if len(_norm(p)) >= 5}
+_LISTED_NAMES = set(_PLACE_NAMES)
 
 
 def _edit_distance(a, b, limit):
@@ -194,8 +195,8 @@ def _person_alias(namemap, name):
 
 def _place_alias(namemap, name):
     places = namemap.setdefault("places", {})
-    if name not in places:
-        places[name] = f"Place{len(places)}"
+    if name not in places:  # numbered by distinct places: several spellings of one place share an alias
+        places[name] = f"Place{len(set(places.values()))}"
     return places[name]
 
 
@@ -278,10 +279,15 @@ def redact_line(text: str, namemap: dict, bare_senders: bool = False) -> tuple[s
             found.append((core, alias))
             return prefix + alias + tail
         full = whole[len(prefix):]  # the noun is part of the proper name ("Rongai Health Centre")
-        alias = _place_alias(namemap, full)
-        if " " in core:  # remember multi-word stems ("Nakuru Level Five") for later shorter mentions
-            namemap.setdefault("places", {}).setdefault(core, alias)
-        found.append((full, alias))
+        places = namemap.setdefault("places", {})
+        alias = places.get(core) or _place_alias(namemap, full)  # "Rongai" seen first: the facility shares its alias
+        places.setdefault(full, alias)
+        # Remember the stem for later shorter mentions: multi-word stems ("Nakuru Level Five"), and one-word stems on
+        # the place list ("Rongai"), which step 8 would otherwise hide under a second alias. Other one-word stems
+        # ("General Hospital") are not remembered, so ordinary words are not hidden everywhere.
+        if " " in core or core in _LISTED_NAMES:
+            places.setdefault(core, alias)
+        found.append((full, full))  # counted apart from the town it is named after, which may share its alias
         return prefix + alias
 
     text = _FACILITY_RE.sub(_facility, text)

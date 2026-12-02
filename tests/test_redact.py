@@ -1,6 +1,7 @@
 """Unit tests for the PII redaction stage."""
 import sys
 import os
+import re
 import unittest
 from datasets import Dataset
 
@@ -93,6 +94,25 @@ class TestRedact(unittest.TestCase):
         processed = process_dataset_pii(Dataset.from_dict({"text": texts}))
         self.assertNotIn("Rose", processed[0]["text"])
         self.assertNotIn("Rose", processed[-1]["text"])
+
+    def test_facility_and_its_listed_name_share_an_alias(self):
+        """'Rongai Health Centre' and a bare 'Rongai' (on the place list) are one place, in either order."""
+        for texts in (["We met at Rongai Health Centre.", "The Rongai team did well."],
+                      ["The Rongai team did well.", "We met at Rongai Health Centre."]):
+            res = scan_batch({"text": texts})
+            aliases = [re.findall(r"Place\d+", t) for t in res["text"]]
+            self.assertEqual(len(aliases[0]), 1)
+            self.assertEqual(aliases[0], aliases[1], res["text"])
+            self.assertNotIn("Rongai", " ".join(res["text"]))
+        # the town and the facility are still two items when one message names both (as the TA's key counts them)
+        self.assertEqual(scan_batch({"text": ["From Rongai to Rongai Health Centre and Rongai Health Centre."]})
+                         ["pii_count"], [2])
+
+    def test_unlisted_one_word_facility_stem_is_not_remembered(self):
+        """'General Hospital' is hidden as a whole, but 'General' alone stays an ordinary word."""
+        res = scan_batch({"text": ["She went to General Hospital.", "The General meeting is on Monday."]})
+        self.assertNotIn("General Hospital", res["text"][0])
+        self.assertIn("General meeting", res["text"][1])
 
     def test_process_dataset_pii(self):
         ds = Dataset.from_list([
