@@ -25,15 +25,24 @@ import re
 from datasets import Dataset
 
 
-# Email regex pattern
-EMAIL_PATTERN = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
+# Email regex pattern (\w: letters of any alphabet, so accented addresses like "octávio.k@aol.com" are caught too)
+EMAIL_PATTERN = r"\b[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}\b"
 
-# Phone regex patterns:
-# - Kenyan formats: +254 7XX XXX XXX, 07XX XXX XXX, 01XX XXX XXX, 07560080089, with spaces/hyphens/compact
-# - International / North American formats: +1 (123) 456-7890, (123) 456-7890, 123-456-7890
-KENYAN_PHONE_PATTERN = r"(?:\+?254|0)[\s-]?[17](?:[\s-]?\d){7,9}\b"
-STANDARD_PHONE_PATTERN = r"(?:\+?\d{1,3}[\s-]?)?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{4}\b"
-PHONE_PATTERN = f"(?:{KENYAN_PHONE_PATTERN}|{STANDARD_PHONE_PATTERN})"
+# Phone regex patterns. Between digits: one space, dot or hyphen.
+_SEP = r"[ .-]"
+# - Kenyan: +254 7XX XXX XXX, 07XX XXX XXX, 01XX.XXX.XXX, 07560080089
+# Every pattern ends where the digits end: never inside a longer dotted number such as "01.02.2024 10.30"
+_END = r"\b(?![.:-]?\d)"
+KENYAN_PHONE_PATTERN = rf"(?:\+?254|0){_SEP}?[17](?:{_SEP}?\d){{7,9}}{_END}"
+# - North American: +1 (123) 456-7890, (123) 456.7890, 123-456-7890
+STANDARD_PHONE_PATTERN = rf"(?:\+?\d{{1,3}}{_SEP}?)?\(?\d{{3}}\)?{_SEP}?\d{{3}}{_SEP}?\d{{4}}{_END}"
+# - Any other grouping after a + or 00 country code: +44 71.936 5576, 0041 41-415 8148
+INTL_PHONE_PATTERN = rf"(?<![\w+])(?:\+|00)\d{{1,3}}(?:{_SEP}?\(?\d{{1,5}}\)?){{2,5}}(?![.:-]?\d)"
+# - Other local numbers starting with 0 or a bracketed area code: 03594.171179, 0629 48522154, (97) 2525 0652
+LOCAL_PHONE_PATTERN = rf"(?<![\w.,])(?:\(\d{{2,4}}\)|0\d{{1,4}})(?:{_SEP}?\d{{2,8}}){{1,3}}(?![.:-]?\d)"
+PHONE_PATTERN = f"(?:{KENYAN_PHONE_PATTERN}|{STANDARD_PHONE_PATTERN}|{INTL_PHONE_PATTERN}|{LOCAL_PHONE_PATTERN})"
+# Fewer digits than this is not a phone number: it keeps dates like 02.04.2024 and times like 09.30 visible
+PHONE_MIN_DIGITS = 9
 
 # WhatsApp export timestamp in front of a sender: "[12/03/24, 10:15:22] " (iOS) or "12/03/2024, 10:15 - " (Android)
 _TIMESTAMP = (r"(?:\[[^\]\n]*\d{1,2}[:.]\d{2}[^\]\n]*\]\s*"
@@ -66,7 +75,7 @@ BARE_SENDER_RE = re.compile(rf"^(?P<ts>(?:{_TIMESTAMP})?){_SENDER_NAME}", re.MUL
 # --- Names and places found from context (voice-note transcripts have no "Name:" sender labels) ---
 _NAME = r"[A-Z][a-z]+(?:['’][a-z]+)?"
 _TITLES = (r"(?:Sister|Sr|Brother|Mrs|Mr|Ms|Miss|Mama|Mzee|Dr|Prof|Rev|Pastor|Chief|Corporal|Sergeant|"
-           r"Officer|Nurse|Teacher|Madam)")
+           r"Officer|Nurse|Teacher|Madame|Madam|Mister)")
 
 # Capitalized words that are not names (sentence starters, days, months, greetings, titles...)
 STOP_WORDS = {w.lower() for w in """
@@ -75,7 +84,8 @@ Tomorrow Tonight Team Everyone Someone Anyone Nobody Ladies Gentlemen Next Last 
 They He She It One Some Most Many All Each Our My Your His Her I Also Just Now Then So But And Or If When While
 After Before During Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June
 July August September October November December Kenya God Jesus Habari Asante Karibu Eeh Sister Brother Mrs Mr Ms
-Miss Mama Mzee Dr Prof Rev Pastor Chief Corporal Sergeant Officer Nurse Teacher Madam Person Place Together
+Miss Mama Mzee Dr Prof Rev Pastor Chief Corporal Sergeant Officer Nurse Teacher Madam Madame Mister Person Place
+Together
 """.split()}
 
 _FULLNAME = rf"{_NAME}(?:\s+[A-Z]\.)?(?:\s+{_NAME})?"  # "Grace", "Grace Wanjiru", "Faith A. King"
@@ -220,7 +230,9 @@ def redact_line(text: str, namemap: dict, bare_senders: bool = False) -> tuple[s
 
     # 1-2. Email addresses and phone numbers
     text = EMAIL_RE.sub(_tagger("[EMAIL]"), text)
-    text = PHONE_RE.sub(_tagger("[PHONE]"), text)
+    tag_phone = _tagger("[PHONE]")
+    text = PHONE_RE.sub(lambda m: tag_phone(m) if len(re.sub(r"\D", "", m.group(0))) >= PHONE_MIN_DIGITS
+                        else m.group(0), text)
 
     # 3. Anonymize sender names (e.g. '[12/03/24, 10:15] Alice: ' -> '[12/03/24, 10:15] Person0: ')
     def _replace_sender(match):

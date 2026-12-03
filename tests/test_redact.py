@@ -38,6 +38,28 @@ class TestRedact(unittest.TestCase):
         self.assertNotIn("07560080089", redacted)
         self.assertEqual(redacted.count("[PHONE]"), 2)
 
+    def test_redact_phone_other_formats(self):
+        """Dots as separators, other country codes and local groupings (formats from ai4privacy)."""
+        for number in ("+44 71.936 5576", "0041 41-415 8148", "+12-212.753 9531", "03594.171179", "0629 48522154",
+                       "(97) 2525 0652", "0712.345.678", "+254.722.123.456", "(415) 555.0123"):
+            self.assertEqual(redact_text(f"Call {number}. Thanks", {"map": {}, "count": 0}), "Call [PHONE]. Thanks",
+                             number)
+
+    def test_numbers_that_are_not_phones_stay(self):
+        """Dates, times, amounts and counts keep their digits, also when written with dots."""
+        for text in ("On 02.04.2024 at 09.30 we met 120 women.", "Sessions on 01.02.2024 10.30 and 07.03.2024 11.00",
+                     "At 07.11.2024 09:30 we paid 1.500 shillings.", "Between 2019 and 2023, 1,250 people came.",
+                     "The 05-11-2024 meeting used 0.25 litres.", "Totals 120 340 560 780 900", "ID 23456789"):
+            self.assertEqual(redact_text(text, {"map": {}, "count": 0}), text)
+
+    def test_redact_email_with_accents(self):
+        text = "Write to balsamà@aol.com or octávio.kyramarios@aol.com."
+        self.assertEqual(redact_text(text, {"map": {}, "count": 0}), "Write to [EMAIL] or [EMAIL].")
+
+    def test_mister_and_madame_titles(self):
+        redacted = redact_text("Mister Vanderlei Greppi and Madame Ntaniela came.", {"map": {}, "count": 0})
+        self.assertEqual(redacted, "Mister Person0 and Madame Person1 came.")
+
     def test_sender_anonymization_and_body_mentions(self):
         namemap = {"map": {}, "count": 0}
         line1 = "[12/03/24, 10:15:22] Grace Wanjiru: We served 40 women at the dispensary today."

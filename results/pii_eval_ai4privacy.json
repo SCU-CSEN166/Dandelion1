@@ -1,0 +1,265 @@
+{
+  "dataset": "ai4privacy/pii-masking-400k",
+  "rows": 200,
+  "recall_targeted": 0.438,
+  "recall_by_group": {
+    "other": 0.191,
+    "phone": 0.987,
+    "email": 0.855,
+    "name": 0.137
+  },
+  "counts_by_label": {
+    "ACCOUNTNUM": {
+      "caught": 11,
+      "missed": 1
+    },
+    "BUILDINGNUM": {
+      "missed": 76
+    },
+    "CITY": {
+      "caught": 14,
+      "missed": 59,
+      "partial": 1
+    },
+    "CREDITCARDNUMBER": {
+      "caught": 14
+    },
+    "DATEOFBIRTH": {
+      "missed": 60
+    },
+    "DRIVERLICENSENUM": {
+      "missed": 21,
+      "partial": 1,
+      "caught": 1
+    },
+    "EMAIL": {
+      "caught": 59,
+      "partial": 10
+    },
+    "GIVENNAME": {
+      "missed": 119,
+      "caught": 26,
+      "partial": 2
+    },
+    "IDCARDNUM": {
+      "caught": 40,
+      "missed": 14
+    },
+    "PASSWORD": {
+      "missed": 12
+    },
+    "SOCIALNUM": {
+      "caught": 12,
+      "missed": 18
+    },
+    "STREET": {
+      "missed": 43,
+      "caught": 10,
+      "partial": 5
+    },
+    "SURNAME": {
+      "missed": 81,
+      "caught": 6
+    },
+    "TAXNUM": {
+      "missed": 7,
+      "caught": 4
+    },
+    "TELEPHONENUM": {
+      "caught": 75,
+      "partial": 1
+    },
+    "USERNAME": {
+      "missed": 57
+    },
+    "ZIPCODE": {
+      "missed": 77,
+      "caught": 1
+    }
+  },
+  "plain_words_kept": 0.957,
+  "miss_examples": {
+    "USERNAME": [
+      {
+        "value": "wsgqnpedll06819",
+        "status": "missed",
+        "redacted_text": "<p>I, wsgqnpedll06819, consent to the treatment of my child at 7 Pines Road by Dr. wsgqnpedll06819, ID: [PHONE]. Contact: [PHONE]. For billing queries, use CC: 600[PHONE]. Please send OTP: 01|.69 to [EMAIL]. Our address: 92305. Policy: US-EN-4958-U517.</p>"
+      },
+      {
+        "value": "wsgqnpedll06819",
+        "status": "missed",
+        "redacted_text": "<p>I, wsgqnpedll06819, consent to the treatment of my child at 7 Pines Road by Dr. wsgqnpedll06819, ID: [PHONE]. Contact: [PHONE]. For billing queries, use CC: 600[PHONE]. Please send OTP: 01|.69 to [EMAIL]. Our address: 92305. Policy: US-EN-4958-U517.</p>"
+      }
+    ],
+    "STREET": [
+      {
+        "value": "7 Pines Road",
+        "status": "missed",
+        "redacted_text": "<p>I, wsgqnpedll06819, consent to the treatment of my child at 7 Pines Road by Dr. wsgqnpedll06819, ID: [PHONE]. Contact: [PHONE]. For billing queries, use CC: 600[PHONE]. Please send OTP: 01|.69 to [EMAIL]. Our address: 92305. Policy: US-EN-4958-U517.</p>"
+      },
+      {
+        "value": "Whitendale Road",
+        "status": "missed",
+        "redacted_text": "<form> I, Mister Person5, give my consent for services at 735 Whitendale Road, Clitheroe. For queries: [EMAIL]. Emergencies: 36[PHONE], 36[PHONE]. Code: BB7. Signature: ____________________ Date: ____/__/____</form>"
+      }
+    ],
+    "ZIPCODE": [
+      {
+        "value": "92305",
+        "status": "missed",
+        "redacted_text": "<p>I, wsgqnpedll06819, consent to the treatment of my child at 7 Pines Road by Dr. wsgqnpedll06819, ID: [PHONE]. Contact: [PHONE]. For billing queries, use CC: 600[PHONE]. Please send OTP: 01|.69 to [EMAIL]. Our address: 92305. Policy: US-EN-4958-U517.</p>"
+      },
+      {
+        "value": "SY13 2RN, SY13 2RP, SY13 2RW",
+        "status": "missed",
+        "redacted_text": "<p>Compliance review due by April 9th, 1984. Verify user Fior, 1989lyubomir.kleppi. Secure 07648, [PHONE]. Cross-check 686 and vehicle VO03 RIA info. Contact Fior at Place0, SY13 2RN, SY13 2RP, SY13 2RW for further assistance.</p>"
+      }
+    ],
+    "GIVENNAME": [
+      {
+        "value": "Vanderlei",
+        "status": "missed",
+        "redacted_text": "Person0: Vanderlei Greppi\nDate of Birth: July/92\nContact Person: Mister Vanderlei Greppi\nContact Email: [EMAIL]\nAddress: 225, Townhouse 217\nCountry: US"
+      },
+      {
+        "value": "Vanderlei",
+        "status": "missed",
+        "redacted_text": "Person0: Vanderlei Greppi\nDate of Birth: July/92\nContact Person: Mister Vanderlei Greppi\nContact Email: [EMAIL]\nAddress: 225, Townhouse 217\nCountry: US"
+      }
+    ],
+    "SURNAME": [
+      {
+        "value": "Greppi",
+        "status": "missed",
+        "redacted_text": "Person0: Vanderlei Greppi\nDate of Birth: July/92\nContact Person: Mister Vanderlei Greppi\nContact Email: [EMAIL]\nAddress: 225, Townhouse 217\nCountry: US"
+      },
+      {
+        "value": "Greppi",
+        "status": "missed",
+        "redacted_text": "Person0: Vanderlei Greppi\nDate of Birth: July/92\nContact Person: Mister Vanderlei Greppi\nContact Email: [EMAIL]\nAddress: 225, Townhouse 217\nCountry: US"
+      }
+    ],
+    "DATEOFBIRTH": [
+      {
+        "value": "July/92",
+        "status": "missed",
+        "redacted_text": "Person0: Vanderlei Greppi\nDate of Birth: July/92\nContact Person: Mister Vanderlei Greppi\nContact Email: [EMAIL]\nAddress: 225, Townhouse 217\nCountry: US"
+      },
+      {
+        "value": "1954-11-29T00:00:00",
+        "status": "missed",
+        "redacted_text": "Person1: Ntaniela Oberrauter\nDOB: 1954-11-29T00:00:00\nEmergency Contact: Madame Ntaniela Oberrauter\nEmail: [EMAIL]\nAddress: 1640 Quadruplex 150, Person3\nPerson2: [32.85768, -97.3]"
+      }
+    ],
+    "BUILDINGNUM": [
+      {
+        "value": "225",
+        "status": "missed",
+        "redacted_text": "Person0: Vanderlei Greppi\nDate of Birth: July/92\nContact Person: Mister Vanderlei Greppi\nContact Email: [EMAIL]\nAddress: 225, Townhouse 217\nCountry: US"
+      },
+      {
+        "value": "1640",
+        "status": "missed",
+        "redacted_text": "Person1: Ntaniela Oberrauter\nDOB: 1954-11-29T00:00:00\nEmergency Contact: Madame Ntaniela Oberrauter\nEmail: [EMAIL]\nAddress: 1640 Quadruplex 150, Person3\nPerson2: [32.85768, -97.3]"
+      }
+    ],
+    "PASSWORD": [
+      {
+        "value": "Zh-8",
+        "status": "missed",
+        "redacted_text": "Telecom License Details: <br> Name: Vaskrsija Isel <br> Job: Textile designer <br> Account Number: 1[PHONE] <br> Password: Zh-8 <br> ID: [PHONE] <br> ZIP Code: [PHONE]"
+      },
+      {
+        "value": "MNu0vW*",
+        "status": "missed",
+        "redacted_text": "Applicant Name: Saliou Poitrineau <br> Job Title: Clinical psychologist <br> Phone IMEI: [PHONE] <br> ID Card Number: [PHONE] <br> Password: MNu0vW* <br> Time of Application: 9 AM <br> Account Number: [PHONE] <br> Country: US"
+      }
+    ],
+    "TAXNUM": [
+      {
+        "value": "12751 24762",
+        "status": "missed",
+        "redacted_text": "Signed on January 22nd, 2012, this Mediation Agreement between 24H and 24H outlines resolving disputes with ETH 141k. Protect privacy of TAXNUMs 12751 24762 and SOCIALNUM [PHONE], [PHONE]. Contact [PHONE] for further details."
+      },
+      {
+        "value": "179.03.7418",
+        "status": "missed",
+        "redacted_text": "Certification awarded to holder of [PHONE], verification number 179.03.7418. Training conducted at 294, 42347, under supervision of Prison officer. Person10 completion of Substance Abuse Education program for KY residents. Official record: 391215702, 179.03.7418."
+      }
+    ],
+    "DRIVERLICENSENUM": [
+      {
+        "value": "M03IQ4682953",
+        "status": "missed",
+        "redacted_text": "Lazgin Szymanek reported a fall near the stairs. Injuries: Back pain. Person44 occurred on 1951-02-09T00:00:00. ID: [PHONE], Passport: 733084735, Driver's License: M03IQ4682953, Bank: UBS Bank USA, Eye Color: Blue, City: Tempe, MAC: 92:fd:ee:fe:a2:b9"
+      },
+      {
+        "value": "FELIC-806291-FI-934",
+        "status": "missed",
+        "redacted_text": "<p>Submit WC69001IV, FELIC-806291-FI-934, and 64581 59515 for admission along with NP25 4QF. Fee of 968,903.01 to be paid via 34[PHONE].</p>"
+      }
+    ],
+    "CITY": [
+      {
+        "value": "Tempe",
+        "status": "missed",
+        "redacted_text": "Lazgin Szymanek reported a fall near the stairs. Injuries: Back pain. Person44 occurred on 1951-02-09T00:00:00. ID: [PHONE], Passport: 733084735, Driver's License: M03IQ4682953, Bank: UBS Bank USA, Eye Color: Blue, City: Tempe, MAC: 92:fd:ee:fe:a2:b9"
+      },
+      {
+        "value": "Harrogate Middlesmoor",
+        "status": "missed",
+        "redacted_text": "<form> As Mr Person4, I permit my child's treatment at 495 In Place3, Harrogate Middlesmoor. Contact: [EMAIL]. Emergency: 17[PHONE], 17[PHONE]. Postal: HG3. Signature: ____________________ Date: ____/__/____</form>"
+      }
+    ],
+    "SOCIALNUM": [
+      {
+        "value": "179.03.7418",
+        "status": "missed",
+        "redacted_text": "Certification awarded to holder of [PHONE], verification number 179.03.7418. Training conducted at 294, 42347, under supervision of Prison officer. Person10 completion of Substance Abuse Education program for KY residents. Official record: 391215702, 179.03.7418."
+      },
+      {
+        "value": "308235420",
+        "status": "missed",
+        "redacted_text": "Person13 Details: Full Name: Renton, Contact Phone: [PHONE], Person13's Email: [EMAIL], Guardian's Social Security: 308235420, Guardian's Street Address: County Road 4361, Policy Number: USEN POO 7089, MAC Address: 24:ba:dd:7c:43:ae"
+      }
+    ],
+    "EMAIL": [
+      {
+        "value": "cbvmdkc152@yahoo.com",
+        "status": "partial",
+        "redacted_text": "Sessions will be conducted at 13655, Wadsworth, zip code 60083-9308. Billing to be sent to [EMAIL]. Update therapy logs at http://greer.com/. Tax number [PHONE]."
+      },
+      {
+        "value": "1997nesredin@tutanota.com",
+        "status": "partial",
+        "redacted_text": "<div>Participant Name: Nesredin Sharkawi<br/>Gender: Female<br/>Age: 27<br/>Telephone Number: [PHONE]<br/>Email: [EMAIL]<br/>Social Security Number: 456-59-6813<br/>Secondary Address: Loft 268<br/>Describe your preferred method of communication with the program coordinators (email, phone, etc.).</di"
+      }
+    ],
+    "IDCARDNUM": [
+      {
+        "value": "962125911",
+        "status": "missed",
+        "redacted_text": "Person45 ID: TRANS-[PHONE]\nName: Tolga\nLocation: Fresno, CA\nDiscrimination Type: Work allocation.\nPerson44 Details: Manager consistently assigns less important tasks to women.\nPerson12: Tolga\nContact Number: [PHONE]\nPerson44 ID: 962125911"
+      },
+      {
+        "value": "253656468",
+        "status": "missed",
+        "redacted_text": "Guardian's Contact Information: Name: Audet, Phone Number: [PHONE], Email: [EMAIL], Address: East Front Street, Previous Exam Date: 22nd November 1989, Guardian's ID Card Number: 253656468, Policy Number: US EN 2879 Y606"
+      }
+    ],
+    "TELEPHONENUM": [
+      {
+        "value": "0114 23 928 5671",
+        "status": "partial",
+        "redacted_text": "<p>djemilogan consents to the psychiatric treatment of djemilogan. For payments, use 491[PHONE]. In case of emergencies, contact [PHONE] 5671. Insurance policy LOGAN.230209.EN. Birthdate: 19/08/1970.</p>"
+      }
+    ],
+    "ACCOUNTNUM": [
+      {
+        "value": "337914127",
+        "status": "missed",
+        "redacted_text": "<html><body><p>Fund performance for account 337914127 in Place41 showed an increase of 876877%. Login with DEON. Required Social: [PHONE].</p></body></html>"
+      }
+    ]
+  }
+}
