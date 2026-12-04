@@ -73,6 +73,25 @@ activities.
 | Summarization | CLI argument, recommended Qwen2.5-7B-Instruct or Llama-3.1-8B-Instruct, or Qwen3-0.6B for faster processing |
 | Judging | Qwen2.5-7B-Instruct |
 
+## Final Metrics
+| Metric | Value |
+| --- | --- |
+| ai4privacy phone numbers redaction recall | 0.9868 |
+| ai4privacy emails redaction recall | 1 |
+| Hidden test redaction recall | 0.9565 |
+| Classifier accuracy on synthetic dev set | 0.92 |
+| Classifier precision on synthetic dev set | 0.88 |
+| Classifier recall on synthetic dev set | 0.97 |
+| Classifier F1 on synthetic dev set | 0.92 |
+| Classifier on FarmerChat | 1.0 |
+| Classifier on hidden test | 1.0 |
+| Extraction accuracy on synthetic dev set event type | 0.8194 |
+| Extraction accuracy on synthetic dev set participant count | 0.9166 |
+| Extraction on hidden test event type | 1.0 |
+| Extraction on hidden test participant count | 1.0 |
+| Extraction on hidden test duplicate detection | 1.0 |
+| Transcription WER on hidden test audio with whisper-small (using normalizer in eval_asr.py, not Whisper's standard English normalizer) | 0.084 |
+
 ## Final Version vs. Baseline
 The evaluation metrics have significantly evolved since the baseline. The initial ROUGE metrics are no longer used, given how different the generated report must necessarily be from every individual message. WER remained consistent throughout the project, with whisper-medium performing the best, even against a fine-tuned Whisper AfriSpeech model. Redaction metrics have greatly improved: baseline redaction recalls were 0.19 for ai4privacy, 0.20 for synthetic chat logs, and 0 for FarmerChat place names. This is now 0.9868 for ai4privacy's phone numbers, 1 for ai4privacy's emails, and 0.844 for FarmerChat. Redaction recall also improved since the hidden test, from 0.2174 to 0.9565. The baseline did not properly extract facts/info or classify relevance.
 
