@@ -304,11 +304,12 @@ Important note: Due to the redaction stage's use of aliases and the potential fo
 | Feedback / issue | Change made | Worked? (Yes / Partly / No) | Evidence | Remaining limitation |
 |---|---|---|---|---|
 | Codebase was too large as a result of working separately for various types of outputs | Codebase was streamlined and reduced by almost half, with dead code removed, duplicate code unified, and patchwork features were more clearly fit together | Worked | Codebase reduced by 1000 lines in merge from asr-review-followups | Current project is still feature-heavy and contains a lot of code, primarily for the rule-based extraction and redaction |
+| Transcription was a separate command, rather than a direct feature of the main pipeline | Main pipeline can now receive a directory of audio files to transcribe | Yes | [7acaa4b](https://github.com/SCU-CSEN166/Dandelion1/commit/7acaa4baa96fb67a3a9270e055e52e45e0a9d8f1) | |
 
 ### Individual contributions during that week
 | Member | Final implementation / evaluation / documentation contribution | Result (worked / partly / failed) | Evidence | Reflection / remaining work |
 |---|---|---|---|---|
-| Davis Kim | Streamlined pipeline, reduced codebase, updated QA and pattern matching rules to have more explicit roles, unified output formats | Worked | Commits 539fbe3, fa01d6d, 48e3bc7, 7fc8a30 | Now that the codebase is more cleaned up, the project is in an alright state. More fine-tuning for label thresholds and available labels for the classifier may be the next steps. |
+| Davis Kim | Streamlined pipeline, reduced codebase, updated QA and pattern matching rules to have more explicit roles, unified output formats, merged transcription with main pipeline, fixed redaction bugs and table bugs | Worked | Commits 539fbe3, fa01d6d, 48e3bc7, 7fc8a30, 7acaa4b, c35c6de, 15b0b24, 91e879a | Now that the codebase is more cleaned up, the project is in an alright state. More fine-tuning for label thresholds and available labels for the classifier may be the next steps. |
 | Ali Parpia | Added the three extra-credit features (speech-error redaction, review queue with confidence, follow-up list and sensitive-topic protection), measured the pipeline on our own Whisper transcripts, answered the TA's question about which transcripts the table used, and peer-tested Dandelion2 (duplicate detection ignores time) | Worked | PR #5, PR #6, results/old/hidden_test_whisper_metrics.md | Make duplicate detection time-aware; test on messages neither team has seen |
 | Christopher Le | Replaced the old ROUGE/NLI summary evaluation with eval/eval_summary.py, which scores report.md for faithfulness, completeness and conciseness using Qwen2.5-7B-Instruct as the judge. Reran the hidden test and scored three summarizer setups on WAVE. Qwen2.5-7B with --filter_relevant was best. | Worked | Commit 35df29d; | The best model requires 32 GB of RAM which can be intense for certain users and the Qwen2.5-7b summaries as well as judges itself so that could require a human check. The next thing to do is to try more models to see which setup performs the best. |
 
@@ -345,13 +346,13 @@ Messages about gender-based violence, HIV, screening results and reproductive or
 
 
 ### Final submission checklist
-- [ ] Code and final system/prototype are in the repository
-- [ ] Setup and run instructions are complete and tested
-- [ ] Data sources, model versions, and dependencies are documented
-- [ ] Evaluation results are reported and compared with the baseline
-- [ ] Important failures and limitations are explained
-- [ ] Hidden-test and peer-feedback findings are addressed
-- [ ] Responsible AI considerations and human oversight are discussed
-- [ ] Every team member's contributions are documented for every week
+- [x] Code and final system/prototype are in the repository
+- [x] Setup and run instructions are complete and tested
+- [x] Data sources, model versions, and dependencies are documented
+- [x] Evaluation results are reported and compared with the baseline
+- [x] Important failures and limitations are explained
+- [x] Hidden-test and peer-feedback findings are addressed
+- [x] Responsible AI considerations and human oversight are discussed
+- [x] Every team member's contributions are documented for every week
 
 **Final commit / release:** [Commit hash or tag]
