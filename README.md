@@ -41,7 +41,7 @@ files in file-name order, so `message_id` 1 is the first file. Whisper options:
 | `--hints` | none | Local names and places Whisper should spell as written (`"Rongai, Nakuru"`, or a text file) |
 | `--save_transcripts` | none | Also save the transcripts to a CSV. They are **not redacted**, so keep the file private. Rerun on it with `-d` (no `--audio`) to skip transcribing |
 
-`python src/transcribe.py data/voice_notes/ -o data/voice_notes.csv` still transcribes without running the pipeline.
+You can transcribe without running the main pipeline with `python src/transcribe.py data/voice_notes/ -o data/voice_notes.csv`
 The tables run on a CPU in a few minutes without `-s`. The report needs a GPU; the 7B summarizer also needs about
 32 GB of RAM (on WAVE, request it when starting the session). With `-s Qwen/Qwen3-0.6B` it fits a small GPU, but the
 report is much worse: on the hidden test, faithfulness 0.50 and completeness 0.50 against 0.70 and 0.83 for the 7B
@@ -276,7 +276,7 @@ Important note: Due to the redaction stage's use of aliases and the potential fo
 | Member | Work completed | Result (worked / partly / failed) | Evidence | Next step |
 |---|---|---|---|---|
 | Ali Parpia | Evaluated our hidden-test table against the TA's expected outputs, fixed the gaps (name and place redaction, chit-chat detection, duplicates, TA-format columns), and added an evaluation script | Worked | PR #5 (commit b60cbfa, merged as 2ed6484); results/hidden_test_ta_table.csv; src/eval_ta_table.py | Larger Kenyan place list, test on Whisper transcripts |
-| Christopher Le | Made transcribe.py accept the hidden test's voice messages: local audio/video files (mp4, m4a, ...) or a whole folder, decoded with a bundled ffmpeg (imageio-ffmpeg) because the WAVE HPC has none. Connected transcription to redaction and summarization in one command, and ran all 10 hidden-test mp4s through it on WAVE with whisper-small. Turned transcribe.py into a module fixed to whisper-medium. Whisper-medium is now the default ASR model. | Partly: (1) and (2) worked | Commits eb12963, 085e8c3, 3e221d3; results/old/hidden_test_table.csv | Reconnect audio to main.py with the team's chosen approach |
+| Christopher Le | Made transcribe.py accept the hidden test's voice messages: local audio/video files (mp4, m4a, ...) or a whole folder, decoded with a bundled ffmpeg (imageio-ffmpeg) because the WAVE HPC has none. Connected transcription to redaction and summarization in one command, and ran all 10 hidden-test mp4s through it on WAVE with whisper-small. Turned transcribe.py into a module fixed to whisper-medium. Whisper-small is now the default ASR model. | Partly: (1) and (2) worked | Commits eb12963, 085e8c3, 3e221d3; results/old/hidden_test_table.csv | Reconnect audio to main.py with the team's chosen approach |
 | Davis Kim | Add relevance classifier stage to filter unimportant messages before later stages, add extraction stage to obtain relevant data from messages, bug fixes | Partly; extraction and relevance are currently in-sample and can produce incorrect outputs | Commits 9f461e7, f06749b, 5ddc520, 623242f, 3242a83 | Move away from in-sample setup and clean up code |
 
 ---
