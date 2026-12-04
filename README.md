@@ -85,7 +85,7 @@ WER could be improved by giving name hints with the --hints CLI argument. Hints 
 | Classifier precision on synthetic dev set | 0.88 |
 | Classifier recall on synthetic dev set | 0.97 |
 | Classifier F1 on synthetic dev set | 0.92 |
-| Classifier on FarmerChat | 1.0 |
+| Classifier on FarmerChat place names | 1.0 |
 | Classifier on hidden test | 1.0 |
 | Extraction accuracy on synthetic dev set event type | 0.8194 |
 | Extraction accuracy on synthetic dev set participant count | 0.9166 |
