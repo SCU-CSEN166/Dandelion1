@@ -3,11 +3,16 @@ import contextlib
 import io
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
+
+import pandas as pd
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
 
-from main import parse_args, report_facts
+import main
+from main import load_voice_notes, parse_args, report_facts
 from tables import build_message_table
 
 
@@ -20,6 +25,38 @@ class TestMain(unittest.TestCase):
         args = parse_args(["-d", "x.csv", "-o", "outputs"])
         self.assertEqual(args.out, "outputs")
         self.assertIsNone(args.summarizer)
+
+    def test_audio_folder_needs_the_audio_flag(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for argv in (["-d", folder, "-o", "out"], ["-d", "x.csv", "-o", "out", "--hints", "Rongai"],
+                         ["-d", "x.csv", "-o", "out", "--save_transcripts", "t.csv"]):
+                with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                    parse_args(argv)
+            args = parse_args(["-d", folder, "-o", "out", "--audio", "--hints", "Rongai"])
+            self.assertTrue(args.audio)
+            self.assertEqual(args.asr_model, "openai/whisper-small")
+            text_file = os.path.join(folder, "messages.csv")
+            open(text_file, "w").close()
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                parse_args(["-d", text_file, "-o", "out", "--audio"])  # a text file is not audio
+
+    def test_voice_notes_become_messages_in_file_order(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("msg02.mp4", "msg01.opus", "notes.txt"):
+                open(os.path.join(folder, name), "w").close()
+            saved = os.path.join(folder, "out", "transcripts.csv")
+            args = parse_args(["-d", folder, "-o", "out", "--audio", "--save_transcripts", saved])
+
+            def fake_transcribe(files, *rest):
+                return pd.DataFrame({"message_id": [1, 2], "audio_file": [os.path.basename(f) for f in files],
+                                     "transcript": ["first", "second"]})
+            with mock.patch.object(main, "transcribe_files", side_effect=fake_transcribe) as transcribe,                     contextlib.redirect_stdout(io.StringIO()):
+                dataset = load_voice_notes(args)
+            files = transcribe.call_args.args[0]
+            self.assertEqual([os.path.basename(f) for f in files], ["msg01.opus", "msg02.mp4"])
+            self.assertEqual(transcribe.call_args.args[1:], ("openai/whisper-small", "english", None))
+            self.assertEqual(dataset["transcript"], ["first", "second"])
+            self.assertEqual(pd.read_csv(saved)["audio_file"].tolist(), ["msg01.opus", "msg02.mp4"])
 
     def test_report_facts_come_from_the_table(self):
         """The summarizer gets the table's final values, not the QA model's raw answers."""

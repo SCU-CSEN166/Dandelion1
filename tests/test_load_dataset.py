@@ -40,6 +40,15 @@ class TestLoadDataset(unittest.TestCase):
         self.assertEqual(len(ds), 2)
         self.assertEqual(ds[0]["text"], "Hello world")
 
+    def test_prepare_dataset_takes_a_loaded_dataset(self):
+        """main.py --audio passes the transcripts in as a Dataset; 'transcript' becomes the text and is redacted."""
+        ds = Dataset.from_dict({"message_id": [1], "audio_file": ["msg01.mp4"],
+                                "transcript": ["Call me on +254 712 345 678."]})
+        self.assertIs(load_raw_dataset(ds), ds)
+        out = prepare_dataset(ds)
+        self.assertEqual(out[0]["text"], "Call me on [PHONE].")
+        self.assertEqual(out[0]["message_id"], 1)
+
     def test_load_unsupported_format(self):
         fake_path = os.path.join(self.temp_dir.name, "sample.xyz")
         with open(fake_path, "w", encoding="utf-8") as f:

@@ -18,6 +18,11 @@
 Each holds `messages_ta.csv` / `messages_whisper.csv` (main.py on the TA's and on our Whisper transcripts, without
 `-s`) and their `metrics_*.md` from `eval/eval_hidden_test.py --metrics_out`.
 
+`pii_eval_ai4privacy.json`: redaction recall of the current code on the first 200 English validation rows of
+ai4privacy/pii-masking-400k (`python eval/pii_eval.py -n 200`, 2026-12-02, after the phone, email and title patterns
+were extended). Targeted recall 0.44, against 0.25 just before that change and 0.19 for the Nov 12 code on the same
+rows (`old/pii_eval.json`). See section 6.4 of `docs/PIPELINE.md`.
+
 ## Report quality on the hidden test (`hidden_test_reports/`)
 
 `report.md` from three summarizer setups on the TA transcripts, each scored by `eval/eval_summary.py` (judge:

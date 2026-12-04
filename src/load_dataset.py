@@ -18,11 +18,13 @@ from extract import classify_activities, extract_dataset_info
 TEXT_COLUMNS = ["transcript", "dialogue", "message", "query", "content", "source_text", "sentence", "post", "line"]
 
 
-def load_raw_dataset(dataset_name: str, split: str | None = None) -> Dataset:
-    """Load one split of a local tabular/text file or a Hugging Face dataset.
+def load_raw_dataset(dataset_name: str | Dataset, split: str | None = None) -> Dataset:
+    """Load one split of a local tabular/text file or a Hugging Face dataset (a Dataset is returned as it is).
 
     For a Hugging Face dataset with several splits, the split is `split` if given, else "train", else the first one.
     """
+    if isinstance(dataset_name, Dataset):  # already loaded, e.g. transcripts from main.py --audio
+        return dataset_name
     if not os.path.isfile(dataset_name):
         ds = load_dataset(dataset_name, split=split) if split else load_dataset(dataset_name)
         if isinstance(ds, DatasetDict):
@@ -65,7 +67,7 @@ def _add_standard_columns(ds: Dataset) -> Dataset:
 
 
 def prepare_dataset(
-    dataset_name: str,
+    dataset_name: str | Dataset,
     classify_relevance: bool = False,
     classifier_model: str = "facebook/bart-large-mnli",
     extract_info: bool = False,

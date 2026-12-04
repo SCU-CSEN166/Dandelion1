@@ -15,8 +15,8 @@
 **Layout**
 - `src/`: the pipeline. `main.py` runs it: load and clean the messages (`load_dataset.py`, `preprocess.py`), redact
   personal information (`redact.py`), label each message Event or Chit-chat and each Event's activity (`relevance.py`,
-  `extract.py`), build the output tables (`tables.py`) and write the report (`summarize.py`). `transcribe.py` turns
-  voice notes into text first.
+  `extract.py`), build the output tables (`tables.py`) and write the report (`summarize.py`). With `--audio`,
+  `main.py` first turns voice notes into text with Whisper (`transcribe.py`).
 - `eval/`: evaluation scripts
 - `tools/`: data preparation
 - `data/`: inputs and labeled dev sets
@@ -24,13 +24,24 @@
 
 **Run**
 ```bash
-# 1. Voice notes -> transcripts (skip for text exports)
-python src/transcribe.py data/voice_notes/ -o data/voice_notes.csv --hints "Rongai, Nakuru"
-# 2. Messages -> outputs/<name>/messages.csv, follow_ups.csv, and with -s, report.md
+# Messages -> outputs/<name>/messages.csv, follow_ups.csv, and with -s, report.md
 python src/main.py -d data/hidden_test_transcripts.xlsx -o outputs/hidden_test --extract_info --filter_relevant -s Qwen/Qwen2.5-7B-Instruct
 # OR load from a Huggingface dataset instead of a local file
 python src/main.py -d ChristianCaballero/WhatsApp-style-Conversations-Ar-En-Zh-Ko-Logs-Pack -o outputs/hidden_test --extract_info --filter_relevant -s Qwen/Qwen2.5-7B-Instruct
+# OR start from a folder of voice notes: --audio transcribes them with Whisper first (one message per file)
+python src/main.py -d data/voice_notes/ --audio -o outputs/voice_notes --extract_info --filter_relevant -s Qwen/Qwen2.5-7B-Instruct
 ```
+`--audio` is required for a folder: without it `main.py` refuses one. It reads `.mp4 .m4a .mp3 .wav .flac .ogg .opus`
+files in file-name order, so `message_id` 1 is the first file. Whisper options:
+
+| Option | Default | What it does |
+|---|---|---|
+| `--asr_model` | `openai/whisper-small` | Whisper model, e.g. `openai/whisper-medium` |
+| `--language` | `english` | Language Whisper transcribes in |
+| `--hints` | none | Local names and places Whisper should spell as written (`"Rongai, Nakuru"`, or a text file) |
+| `--save_transcripts` | none | Also save the transcripts to a CSV. They are **not redacted**, so keep the file private. Rerun on it with `-d` (no `--audio`) to skip transcribing |
+
+`python src/transcribe.py data/voice_notes/ -o data/voice_notes.csv` still transcribes without running the pipeline.
 The tables run on a CPU in a few minutes without `-s`. The report needs a GPU; the 7B summarizer also needs about
 32 GB of RAM (on WAVE, request it when starting the session). With `-s Qwen/Qwen3-0.6B` it fits a small GPU, but the
 report is much worse: on the hidden test, faithfulness 0.50 and completeness 0.50 against 0.70 and 0.83 for the 7B
