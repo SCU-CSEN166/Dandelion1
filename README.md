@@ -4,9 +4,9 @@
 **Challenge:** Dandelion Africa  
 **Team members:** Christopher Le, Ali Parpia, Davis Kim  
 **Repository:** [Link](https://github.com/SCU-CSEN166/Dandelion1)  
-**Last updated:** 10/30/2026
+**Last updated:** 12/3/2026
 
-> **How to use this README:** Maintain this single file throughout the project. Complete the Week 5 project plan first, then update the appropriate weekly section before each milestone. Be specific and honest: describe what you attempted, what worked, what did not work, and what evidence supports your conclusions. For every week, document each member's actual contribution. If a task was not completed, explain the blocker and next step. Do not include private or sensitive data in this public README.
+These initial sections contain the current, final state of the project. Later week-by-week sections contain the metrics/results/pipeline stages/known limitations/etc. of those weeks to demonstrate how the project changed over time, so they'll be different.
 
 ## How to run
 
@@ -74,15 +74,44 @@ activities.
 | Summarization | CLI argument, recommended Qwen2.5-7B-Instruct or Llama-3.1-8B-Instruct, or Qwen3-0.6B for faster processing |
 | Judging | Qwen2.5-7B-Instruct |
 
+## Final Metrics
+These are the metrics calculated for the current version of the project. Old results are present in /results and in later sections of this readme to document our progress over time.  
+WER could be improved by giving name hints with the --hints CLI argument. Hints were not used in these metrics since it isn't too meaningful if someone already knows the correct transcribed names and manually passes them to get a WER of 0.0.
+| Metric | Value |
+| --- | --- |
+| ai4privacy phone numbers redaction recall | 0.9868 |
+| ai4privacy emails redaction recall | 1 |
+| Hidden test redaction recall | 0.9565 |
+| Classifier accuracy on synthetic dev set | 0.92 |
+| Classifier precision on synthetic dev set | 0.88 |
+| Classifier recall on synthetic dev set | 0.97 |
+| Classifier F1 on synthetic dev set | 0.92 |
+| Classifier on FarmerChat place names | 1.0 |
+| Classifier on hidden test | 1.0 |
+| Extraction accuracy on synthetic dev set event type | 0.8194 |
+| Extraction accuracy on synthetic dev set participant count | 0.9166 |
+| Extraction on hidden test event type | 1.0 |
+| Extraction on hidden test participant count | 1.0 |
+| Extraction on hidden test duplicate detection | 1.0 |
+| Transcription WER on hidden test audio with whisper-small (using normalizer in eval_asr.py, not Whisper's standard English normalizer) | 0.084 |
+| Summary faithfulness with Qwen 7B | 0.70 |
+| Summary completeness with Qwen 7B | 0.83 |
+| Summary conciseness with Qwen 7B | 0.30 |
+
+## Final Version vs. Baseline
+The evaluation metrics have significantly evolved since the baseline. The initial ROUGE metrics are no longer used, given how different the generated report must necessarily be from every individual message. WER from 0.21 to 0.084. whisper-medium performs the best, even against a fine-tuned Whisper AfriSpeech model, but whisper-small is the default since it isn't close behind and is lighter to run. Redaction metrics have greatly improved: baseline redaction recalls were 0.19 for ai4privacy, 0.20 for synthetic chat logs, and 0 for FarmerChat place names. This is now 0.9868 for ai4privacy's phone numbers, 1 for ai4privacy's emails, and 0.844 for FarmerChat. Redaction recall also improved since the hidden test, from 0.2174 to 0.9565. The baseline did not properly extract facts/info or classify relevance.
+
 ## Remember - Best Practices
 
 ### Data access and privacy
 All used datasets are publicly accessible and linked when mentioned. These datasets do not contain real personal information.
 
-### Known limitations (also listed under the final week's section)
-- The keyword lists for sensitive topics and follow-ups, and the redaction rules, were written alongside the hidden test, so the hidden-test scores are in-sample. FarmerChat is the fairer check for places.
+### Known limitations for final version
+- The keyword lists for sensitive topics and follow-ups, and the redaction rules, were written alongside the hidden test, so the hidden-test scores are in-sample. FarmerChat is the fairer check for places, and our synthetic dev set is a good general-purpose test that fits the context of Dandelion Africa's activities.
 - The confidence penalties are hand-set, not calibrated on data.
-- Our duplicate rule compares only activity type and head count, so two reports of a recurring event (for example a monthly savings meeting) would be flagged as duplicates. We found this in peer testing; audio files carry no date, so the fix needs timestamps from chat exports.
+- Event categories are hard-coded and may not be what the user wants; the user should agree on what activity categories the zero-shot classifier is given
+- Our duplicate rule compares only activity type and head count, so two reports of a recurring event (for example a monthly savings meeting) at different times would be flagged as duplicates. We found this in peer testing; audio files carry no date, so the fix needs timestamps from chat exports.
+- Redaction relies entirely on sentence context and structure to detect proper nouns like person and place names; on tests like ai4privacy, names are missed if they appear in non-sentence contexts, such as in forms or other formatted fields. Redaction was designed this way because this project is not intended to be used on anything other than transcriptions containing chats between people.
 
 ## Week 5 — Scope: Project Plan
 
@@ -347,7 +376,7 @@ Every row of `messages.csv` has `confidence`, `confidence_level`, `needs_review`
 
 Messages about gender-based violence, HIV, screening results and reproductive or mental health get a `sensitive_topic`. They always go to review, and the sentences about one identifiable person (for example a woman with a positive result, and her phone number) are withheld from the report. The summarizer only sees this protected text, and follow-ups about one person in a sensitive message are marked "restricted" for the case owner. In the hidden test, 5 of 10 messages are sensitive (2 reproductive health, 2 screening results, 1 gender-based violence). Names are already hidden, but the health details tied to one person could still identify them, which is why this matters.
 
-### Known limitations
+**Known limitations for these features**
 - The keyword lists for sensitive topics and follow-ups, and the redaction rules, were written alongside the hidden test, so the hidden-test scores are in-sample. FarmerChat is the fairer check for places.
 - The confidence penalties are hand-set, not calibrated on data.
 - Our duplicate rule compares only activity type and head count, so two reports of a recurring event (for example a monthly savings meeting) would be flagged as duplicates. We found this in peer testing; audio files carry no date, so the fix needs timestamps from chat exports.
