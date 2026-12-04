@@ -73,6 +73,9 @@ activities.
 | Summarization | CLI argument, recommended Qwen2.5-7B-Instruct or Llama-3.1-8B-Instruct, or Qwen3-0.6B for faster processing |
 | Judging | Qwen2.5-7B-Instruct |
 
+## Final Version vs. Baseline
+The evaluation metrics have significantly evolved since the baseline. The initial ROUGE metrics are no longer used, given how different the generated report must necessarily be from every individual message. WER remained consistent throughout the project, with whisper-medium performing the best, even against a fine-tuned Whisper AfriSpeech model. Redaction metrics have greatly improved: baseline redaction recalls were 0.19 for ai4privacy, 0.20 for synthetic chat logs, and 0 for FarmerChat place names. This is now 0.9868 for ai4privacy's phone numbers, 1 for ai4privacy's emails, and 0.844 for FarmerChat. Redaction recall also improved since the hidden test, from 0.2174 to 0.9565. The baseline did not properly extract facts/info or classify relevance.
+
 ## Remember - Best Practices
 
 ### Data access and privacy
