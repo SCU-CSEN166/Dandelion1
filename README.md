@@ -64,16 +64,23 @@ The dev sets (`data/relevance_dev.jsonl`, `data/extraction_dev.jsonl`, made by `
 but they have a field (`reviewed_by_human`) we can mark off after manually verifying the labels. The dev sets were generated considering Dandelion's
 activities.
 
+## Final Models Used
+| Use Case | Model |
+| Transcription | openai/whisper-small |
+| Zero-shot Classification | facebook/bart-large-mnli |
+| Extraction Question/Answer | deepset/roberta-base-squad2 |
+| Summarization | CLI argument, recommended Qwen2.5-7B-Instruct or Llama-3.1-8B-Instruct, or Qwen3-0.6B for faster processing |
+| Judging | Qwen2.5-7B-Instruct |
+
 ## Remember - Best Practices
 
 ### Data access and privacy
 All used datasets are publicly accessible and linked when mentioned. These datasets do not contain real personal information.
 
-### Known limitations
-- The system may lose information on large chats when using models with small input sizes due to repeated summarizations
--   This can also drastically increase processing time
-- The system does not yet properly insert transcribed audio into text prior to generation
-- The system cannot find and redact all information, sometimes leading to mismatches between names and censored aliases
+### Known limitations (also listed under the final week's section)
+- The keyword lists for sensitive topics and follow-ups, and the redaction rules, were written alongside the hidden test, so the hidden-test scores are in-sample. FarmerChat is the fairer check for places.
+- The confidence penalties are hand-set, not calibrated on data.
+- Our duplicate rule compares only activity type and head count, so two reports of a recurring event (for example a monthly savings meeting) would be flagged as duplicates. We found this in peer testing; audio files carry no date, so the fix needs timestamps from chat exports.
 
 ## Week 5 — Scope: Project Plan
 
@@ -338,12 +345,10 @@ Every row of `messages.csv` has `confidence`, `confidence_level`, `needs_review`
 
 Messages about gender-based violence, HIV, screening results and reproductive or mental health get a `sensitive_topic`. They always go to review, and the sentences about one identifiable person (for example a woman with a positive result, and her phone number) are withheld from the report. The summarizer only sees this protected text, and follow-ups about one person in a sensitive message are marked "restricted" for the case owner. In the hidden test, 5 of 10 messages are sensitive (2 reproductive health, 2 screening results, 1 gender-based violence). Names are already hidden, but the health details tied to one person could still identify them, which is why this matters.
 
-**Limits we want to be clear about**
+### Known limitations
 - The keyword lists for sensitive topics and follow-ups, and the redaction rules, were written alongside the hidden test, so the hidden-test scores are in-sample. FarmerChat is the fairer check for places.
 - The confidence penalties are hand-set, not calibrated on data.
 - Our duplicate rule compares only activity type and head count, so two reports of a recurring event (for example a monthly savings meeting) would be flagged as duplicates. We found this in peer testing; audio files carry no date, so the fix needs timestamps from chat exports.
-- The Whisper hint option has not been tested on the real audio.
-
 
 ### Final submission checklist
 - [x] Code and final system/prototype are in the repository
