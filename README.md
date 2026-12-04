@@ -74,6 +74,8 @@ activities.
 | Judging | Qwen2.5-7B-Instruct |
 
 ## Final Metrics
+These are the metrics calculated for the current version of the project. Old results are present in /results and in later sections of this readme to document our progress over time.  
+WER could be improved by giving name hints with the --hints CLI argument. Hints were not used in these metrics since it isn't too meaningful if someone already knows the correct transcribed names and manually passes them to get a WER of 0.0.
 | Metric | Value |
 | --- | --- |
 | ai4privacy phone numbers redaction recall | 0.9868 |
@@ -93,7 +95,7 @@ activities.
 | Transcription WER on hidden test audio with whisper-small (using normalizer in eval_asr.py, not Whisper's standard English normalizer) | 0.084 |
 
 ## Final Version vs. Baseline
-The evaluation metrics have significantly evolved since the baseline. The initial ROUGE metrics are no longer used, given how different the generated report must necessarily be from every individual message. WER remained consistent throughout the project, with whisper-medium performing the best, even against a fine-tuned Whisper AfriSpeech model. Redaction metrics have greatly improved: baseline redaction recalls were 0.19 for ai4privacy, 0.20 for synthetic chat logs, and 0 for FarmerChat place names. This is now 0.9868 for ai4privacy's phone numbers, 1 for ai4privacy's emails, and 0.844 for FarmerChat. Redaction recall also improved since the hidden test, from 0.2174 to 0.9565. The baseline did not properly extract facts/info or classify relevance.
+The evaluation metrics have significantly evolved since the baseline. The initial ROUGE metrics are no longer used, given how different the generated report must necessarily be from every individual message. WER from 0.21 to 0.084. whisper-medium performs the best, even against a fine-tuned Whisper AfriSpeech model, but whisper-small is the default since it isn't close behind and is lighter to run. Redaction metrics have greatly improved: baseline redaction recalls were 0.19 for ai4privacy, 0.20 for synthetic chat logs, and 0 for FarmerChat place names. This is now 0.9868 for ai4privacy's phone numbers, 1 for ai4privacy's emails, and 0.844 for FarmerChat. Redaction recall also improved since the hidden test, from 0.2174 to 0.9565. The baseline did not properly extract facts/info or classify relevance.
 
 ## Remember - Best Practices
 
