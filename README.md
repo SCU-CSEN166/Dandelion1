@@ -67,7 +67,7 @@ activities.
 ## Final Models Used
 | Use Case | Model |
 | --- | --- |
-| Transcription | openai/whisper-small |
+| Transcription | Default openai/whisper-small, can be changed via CLI argument |
 | Zero-shot Classification | facebook/bart-large-mnli |
 | Extraction Question/Answer | deepset/roberta-base-squad2 |
 | Summarization | CLI argument, recommended Qwen2.5-7B-Instruct or Llama-3.1-8B-Instruct, or Qwen3-0.6B for faster processing |
