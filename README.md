@@ -4,9 +4,9 @@
 **Challenge:** Dandelion Africa  
 **Team members:** Christopher Le, Ali Parpia, Davis Kim  
 **Repository:** [Link](https://github.com/SCU-CSEN166/Dandelion1)  
-**Last updated:** 10/30/2026
+**Last updated:** 12/3/2026
 
-> **How to use this README:** Maintain this single file throughout the project. Complete the Week 5 project plan first, then update the appropriate weekly section before each milestone. Be specific and honest: describe what you attempted, what worked, what did not work, and what evidence supports your conclusions. For every week, document each member's actual contribution. If a task was not completed, explain the blocker and next step. Do not include private or sensitive data in this public README.
+These initial sections contain the current, final state of the project. Later week-by-week sections contain the metrics/results/pipeline stages/known limitations/etc. of those weeks to demonstrate how the project changed over time, so they'll be different.
 
 ## How to run
 
@@ -105,10 +105,12 @@ The evaluation metrics have significantly evolved since the baseline. The initia
 ### Data access and privacy
 All used datasets are publicly accessible and linked when mentioned. These datasets do not contain real personal information.
 
-### Known limitations (also listed under the final week's section)
-- The keyword lists for sensitive topics and follow-ups, and the redaction rules, were written alongside the hidden test, so the hidden-test scores are in-sample. FarmerChat is the fairer check for places.
+### Known limitations for final version
+- The keyword lists for sensitive topics and follow-ups, and the redaction rules, were written alongside the hidden test, so the hidden-test scores are in-sample. FarmerChat is the fairer check for places, and our synthetic dev set is a good general-purpose test that fits the context of Dandelion Africa's activities.
 - The confidence penalties are hand-set, not calibrated on data.
-- Our duplicate rule compares only activity type and head count, so two reports of a recurring event (for example a monthly savings meeting) would be flagged as duplicates. We found this in peer testing; audio files carry no date, so the fix needs timestamps from chat exports.
+- Event categories are hard-coded and may not be what the user wants; the user should agree on what activity categories the zero-shot classifier is given
+- Our duplicate rule compares only activity type and head count, so two reports of a recurring event (for example a monthly savings meeting) at different times would be flagged as duplicates. We found this in peer testing; audio files carry no date, so the fix needs timestamps from chat exports.
+- Redaction relies entirely on sentence context and structure to detect proper nouns like person and place names; on tests like ai4privacy, names are missed if they appear in non-sentence contexts, such as in forms or other formatted fields. Redaction was designed this way because this project is not intended to be used on anything other than transcriptions containing chats between people.
 
 ## Week 5 — Scope: Project Plan
 
@@ -373,7 +375,7 @@ Every row of `messages.csv` has `confidence`, `confidence_level`, `needs_review`
 
 Messages about gender-based violence, HIV, screening results and reproductive or mental health get a `sensitive_topic`. They always go to review, and the sentences about one identifiable person (for example a woman with a positive result, and her phone number) are withheld from the report. The summarizer only sees this protected text, and follow-ups about one person in a sensitive message are marked "restricted" for the case owner. In the hidden test, 5 of 10 messages are sensitive (2 reproductive health, 2 screening results, 1 gender-based violence). Names are already hidden, but the health details tied to one person could still identify them, which is why this matters.
 
-### Known limitations
+**Known limitations for these features**
 - The keyword lists for sensitive topics and follow-ups, and the redaction rules, were written alongside the hidden test, so the hidden-test scores are in-sample. FarmerChat is the fairer check for places.
 - The confidence penalties are hand-set, not calibrated on data.
 - Our duplicate rule compares only activity type and head count, so two reports of a recurring event (for example a monthly savings meeting) would be flagged as duplicates. We found this in peer testing; audio files carry no date, so the fix needs timestamps from chat exports.
