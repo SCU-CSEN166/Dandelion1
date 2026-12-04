@@ -66,6 +66,7 @@ activities.
 
 ## Final Models Used
 | Use Case | Model |
+| --- | --- |
 | Transcription | openai/whisper-small |
 | Zero-shot Classification | facebook/bart-large-mnli |
 | Extraction Question/Answer | deepset/roberta-base-squad2 |
