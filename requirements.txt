@@ -12,6 +12,5 @@ sentencepiece
 accelerate
 # Voice notes (src/transcribe.py): bundled ffmpeg, for machines without one (e.g. WAVE)
 imageio-ffmpeg
-# Speech-recognition evaluation (eval/eval_asr.py)
-jiwer
+# Speech-recognition evaluation on Hugging Face datasets (eval/eval_asr.py)
 soundfile
